@@ -66,7 +66,11 @@ type Auth struct {
 var AuthData = &Auth{}
 
 func init() {
-	AuthData.Context = context.Background()
+	// go-oidc stores the context passed to NewProvider in its RemoteKeySet and
+	// uses it later to fetch JWKS. Do not use a context that will be canceled;
+	// use a long-lived context carrying an HTTP client timeout instead.
+	authHTTPClient := &http.Client{Timeout: 30 * time.Second}
+	AuthData.Context = oidc.ClientContext(context.Background(), authHTTPClient)
 
 	if isTestMode() {
 		AuthData.Config = oauth2.Config{
@@ -78,10 +82,7 @@ func init() {
 		return
 	}
 
-	discoveryCtx, cancel := context.WithTimeout(AuthData.Context, 30*time.Second)
-	defer cancel()
-
-	provider, err := oidc.NewProvider(discoveryCtx, "https://accounts.google.com")
+	provider, err := oidc.NewProvider(AuthData.Context, "https://accounts.google.com")
 	if err != nil {
 		panic(err)
 	}
