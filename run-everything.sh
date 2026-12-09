@@ -14,15 +14,6 @@ docker start rsn-app || docker run -d \
 	--name rsn-app \
 	rsn-app
 
-# Then the twitch bot
-docker start twitch-bot || docker run -d \
-	-v $PWD/Bot/token-master.json:/Bot/token-master.json \
-	-v $PWD/Bot/token-bot.json:/Bot/token-bot.json \
-	--restart unless-stopped \
-	--network common \
-	--name twitch-bot \
-	twitch-bot
-
 # And finally the NGINX proxy
 docker start nginx || docker run -d -p 443:443 \
 	-v $PWD/NGINX:/etc/nginx/ \

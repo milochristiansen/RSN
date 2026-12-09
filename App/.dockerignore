@@ -1,0 +1,14 @@
+# Build artifacts
+server
+server.bin
+
+# Local data and secrets that should never enter the build context
+*.db
+*.db-wal
+*.db-shm
+*.sql
+*.pem
+
+# VCS / editor noise
+.git
+.gitignore

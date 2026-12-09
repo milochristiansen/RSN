@@ -2,7 +2,8 @@
 
 ## Style Guide:
 
-* The project domain name is `httpscolonslashslashwww.com`, I know it looks like a place holder, but that is the real domain.
+* The RSN production domain is `rsnotifier.com`.
+* nginx, TLS, and host deployment configuration live in a separate deployment project.
 * It is a convention in this project that all Go programs use files named `keys.go` to store any secrets that will be compiled into the binary.
 	* During reviews, always check to see if this file is actually committed before mentioning it as a security issue.
 * Do not forget to use HTM style closing tags (`<${component}><//>`) instead of JSX style closing tags (`<${component}></${component}>`) for non-self-closing HTML tags.

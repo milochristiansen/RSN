@@ -72,13 +72,16 @@ func init() {
 		AuthData.Config = oauth2.Config{
 			ClientID:     ClientID,
 			ClientSecret: ClientSecret,
-			RedirectURL:  "http://httpscolonslashslashwww.com/auth/redirect/google",
+			RedirectURL:  PublicBaseURL + "/auth/redirect/google",
 			Scopes:       []string{oidc.ScopeOpenID, "email"},
 		}
 		return
 	}
 
-	provider, err := oidc.NewProvider(AuthData.Context, "https://accounts.google.com")
+	discoveryCtx, cancel := context.WithTimeout(AuthData.Context, 30*time.Second)
+	defer cancel()
+
+	provider, err := oidc.NewProvider(discoveryCtx, "https://accounts.google.com")
 	if err != nil {
 		panic(err)
 	}
@@ -88,7 +91,7 @@ func init() {
 		ClientID:     ClientID,
 		ClientSecret: ClientSecret,
 		Endpoint:     provider.Endpoint(),
-		RedirectURL:  "http://httpscolonslashslashwww.com/auth/redirect/google",
+		RedirectURL:  PublicBaseURL + "/auth/redirect/google",
 		Scopes:       []string{oidc.ScopeOpenID, "email"},
 	}
 }
@@ -205,7 +208,6 @@ func AuthMiddleware() fiber.Handler {
 		return c.Next()
 	}
 }
-
 
 // Endpoint functions:
 // =====================================================================================================================

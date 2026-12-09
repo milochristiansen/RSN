@@ -254,12 +254,28 @@ var Queries = map[string]*queryHolder{
 	`, nil},
 }
 
-func init() {
+// databaseDSN builds the SQLite connection string. modernc.org/sqlite uses
+// _pragma for connection-level settings; legacy _foreign_keys and
+// _busy_timeout query parameters are silently ignored.
+func databaseDSN(path string) string {
+	return "file:" + path + "?_pragma=foreign_keys(1)&_pragma=busy_timeout(10000)&_pragma=journal_mode(WAL)"
+}
+
+// initDB opens the configured SQLite database and prepares the shared
+// statements. It is called from main rather than from init so tests and tooling
+// do not create or modify a local feeds.db as a side effect.
+func initDB() {
 	var err error
-	DB, err = sql.Open("sqlite", "file:feeds.db?_foreign_keys=true&_busy_timeout=5000")
+	DB, err = sql.Open("sqlite", databaseDSN(DatabasePath))
 	if err != nil {
 		panic(err)
 	}
+
+	// SQLite allows one writer. Serialize this small app's database access in
+	// the process and let WAL + the busy timeout handle external contention,
+	// rather than returning SQLITE_BUSY to web handlers during background work.
+	DB.SetMaxOpenConns(1)
+	DB.SetMaxIdleConns(1)
 
 	_, err = DB.Exec(InitCode)
 	if err != nil {

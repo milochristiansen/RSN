@@ -24,10 +24,14 @@ misrepresented as being the original software.
 package main
 
 import (
+	"context"
 	"encoding/json"
+	"log"
 	"os"
+	"os/signal"
 	"path/filepath"
 	"strings"
+	"syscall"
 
 	"github.com/gofiber/fiber/v3"
 
@@ -46,7 +50,14 @@ func LoggerMiddleware() fiber.Handler {
 }
 
 func main() {
+	initDB()
+
 	app := fiber.New()
+
+	// Unauthenticated liveness endpoint for the container healthcheck.
+	app.Get("/healthz", func(c fiber.Ctx) error {
+		return c.SendString("ok")
+	})
 
 	// Auth routes (logger only, no auth middleware)
 	authGroup := app.Group("/auth", LoggerMiddleware())
@@ -351,13 +362,16 @@ func main() {
 		})
 	}
 
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+
 	go Background()
 
-	port := ":80"
-	if isTestMode() {
-		port = ":8080"
-	}
-	if err := app.Listen(port); err != nil {
+	if err := app.Listen(ListenAddr, fiber.ListenConfig{GracefulContext: ctx}); err != nil {
 		panic(err)
+	}
+
+	if err := DB.Close(); err != nil {
+		log.Printf("Error closing database: %v", err)
 	}
 }

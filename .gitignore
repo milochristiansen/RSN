@@ -2,7 +2,6 @@
 # Binaries
 *.bin
 App/server
-Bot/twitchbot
 
 # Key files
 *.keys
@@ -13,7 +12,13 @@ token-*.json
 # Data files
 *.sql
 *.db
+*.db-wal
+*.db-shm
+*.db-journal
 
 # Other
 .opencode
 .miagent
+
+# Staged export of the stream project (copy out, then delete this directory).
+Stream/

@@ -49,8 +49,8 @@ type PushMessage struct {
 
 // FeedPushData holds aggregated feed information for push message construction.
 type FeedPushData struct {
-	FeedName         string
-	ArticleCount     int
+	FeedName          string
+	ArticleCount      int
 	FirstArticleTitle string
 }
 
@@ -177,7 +177,7 @@ func SendTestPushNotification(l *sessionlogger.Logger, userID string) error {
 		}, &webpush.Options{
 			VAPIDPublicKey:  VAPIDPublicKey,
 			VAPIDPrivateKey: VAPIDPrivateKey,
-			Subscriber: "mailto:milo@httpscolonslashslashwww.com",
+			Subscriber:      VAPIDSubject,
 			HTTPClient:      client,
 			TTL:             3600,
 		})
@@ -229,6 +229,7 @@ func SendPushNotification(l *sessionlogger.Logger, userID string, feeds []*FeedP
 		}, &webpush.Options{
 			VAPIDPublicKey:  VAPIDPublicKey,
 			VAPIDPrivateKey: VAPIDPrivateKey,
+			Subscriber:      VAPIDSubject,
 			HTTPClient:      client,
 			TTL:             3600,
 		})
